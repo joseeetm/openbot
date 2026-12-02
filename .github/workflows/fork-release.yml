@@ -72,8 +72,12 @@ jobs:
           bun scripts/install-claude-runtime.ts linux x64
           bun scripts/install-grok-runtime.ts linux x64
 
-      - name: Build AppImage that updates from this fork
-        run: bun run dist:linux "--config.publish.owner=$OWNER" "--config.publish.repo=$REPO"
+      - name: Build guest mode AppImage that updates from this fork
+        run: >-
+          bun run dist:linux
+          "--config.publish.owner=$OWNER"
+          "--config.publish.repo=$REPO"
+          "--config.extraMetadata.openbotGuestMode=true"
 
       - name: Check AppImage and updater metadata
         run: |
@@ -87,6 +91,7 @@ jobs:
           grep -Fq "version: $VERSION" dist/latest-linux.yml
           grep -Fq "owner: $OWNER" dist/linux-unpacked/resources/app-update.yml
           grep -Fq "repo: $REPO" dist/linux-unpacked/resources/app-update.yml
+          grep -Eq "openbotGuestMode: ['\"]?true['\"]?$" dist/builder-effective-config.yaml
           chmod +x "${appImages[0]}"
           (cd dist && sha256sum "$(basename "${appImages[0]}")" > SHA256SUMS-linux.txt)
 
