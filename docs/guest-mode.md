@@ -15,16 +15,14 @@ The script:
 
 1. downloads the AppImage of the latest release and checks it against `SHA256SUMS-linux.txt`;
 2. installs it as `~/Applications/OpenBot.AppImage`;
-3. adds `export OPENBOT_GUEST_MODE=1` to `~/.profile` if it is not there.
+3. adds `export OPENBOT_GUEST_MODE=1` to `~/.profile` if it is not there;
+4. adds OpenBot to the application menu (`~/.local/share/applications/openbot.desktop` and its icon),
+   with the same entry that the app writes, so the app keeps it;
+5. on GNOME, pins OpenBot to the dock (`org.gnome.shell favorite-apps`). On other desktops, pin it
+   from the application menu.
 
 The first time, sign out and sign in again, so that your desktop session reads `~/.profile`. Then
-start the app:
-
-```bash
-~/Applications/OpenBot.AppImage
-```
-
-After the first start, OpenBot is also in the application menu.
+start OpenBot from the dock.
 
 Install one release, for example to go back to an earlier one. Use the release name without
 `guest-v`:
@@ -38,6 +36,7 @@ curl -fsSL https://raw.githubusercontent.com/joseeetm/openbot/main/scripts/fork/
 | `OPENBOT_INSTALL_DIR` | `~/Applications` | Folder of `OpenBot.AppImage` |
 | `OPENBOT_FORK_OWNER` | `joseeetm` | GitHub owner of the fork |
 | `OPENBOT_FORK_REPO` | `openbot` | GitHub repository of the fork |
+| `OPENBOT_PIN` | `1` | Set to `0` to not pin OpenBot to the dock |
 
 ### Update
 
@@ -49,6 +48,7 @@ again to get it.
 ### Uninstall
 
 ```bash
+gsettings set org.gnome.shell favorite-apps "$(gsettings get org.gnome.shell favorite-apps | sed "s/, 'openbot.desktop'//; s/'openbot.desktop', //; s/'openbot.desktop'//")"
 rm -f ~/Applications/OpenBot.AppImage ~/.local/share/applications/openbot.desktop ~/.local/share/icons/openbot.png
 sed -i '/^export OPENBOT_GUEST_MODE=1$/d' ~/.profile
 ```
