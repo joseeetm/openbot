@@ -3,6 +3,23 @@
 [![CI](https://github.com/nightly-labs/openbot/actions/workflows/ci.yml/badge.svg)](https://github.com/nightly-labs/openbot/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-blue.svg)](LICENSE)
 
+> [!NOTE]
+> **This is a fork of [nightly-labs/openbot](https://github.com/nightly-labs/openbot) with guest mode.**
+> The desktop app opens without an OpenBot account: no sign-in, no email code. It is for a person who
+> runs a team of AI agents on their own Linux computer while they work. Agents, chats and files stay on
+> that computer. Joined servers, hosted servers, OpenBot credits and the phone apps need an account and
+> are not available.
+>
+> Install the latest release on x86_64 Linux. The script adds OpenBot to the application menu and
+> pins it to the GNOME dock:
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/joseeetm/openbot/main/scripts/fork/install-guest.sh | bash
+> ```
+>
+> The app updates itself from the [releases of this fork](https://github.com/joseeetm/openbot/releases).
+> [Guest mode](docs/guest-mode.md) has the details. The rest of this file describes upstream OpenBot.
+
 OpenBot is a local-first desktop workspace for persistent AI teammates. It supports the local
 [Codex App Server](https://learn.chatgpt.com/docs/app-server) and
 [Claude Code](https://code.claude.com/docs/en/overview), plus [Grok CLI](https://docs.x.ai/build/overview),
