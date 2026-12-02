@@ -1,6 +1,6 @@
 import { type CentralAuthUser, SIGNED_OUT_CHANNEL_MEMBER_ID } from "@openbot/contracts/ipc";
 
-export function guestWorkspaceAccount(): CentralAuthUser {
+function guestWorkspaceAccount(): CentralAuthUser {
   return { id: SIGNED_OUT_CHANNEL_MEMBER_ID, email: "", name: null, avatarUrl: null };
 }
 
