@@ -1,0 +1,103 @@
+name: Fork release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Choose the release tag
+    if: github.repository != 'nightly-labs/openbot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the version and number the build
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version package.json)
+          prefix="guest-v$version-r"
+          last=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' |
+            sed -n "s/^${prefix//./\\.}\([0-9][0-9]*\)$/\1/p" | sort -n | tail -n 1)
+          tag="$prefix$(( ${last:-0} + 1 ))"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Next release: $tag"
+
+  build:
+    name: Build and publish the Linux AppImage
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.check.outputs.version }}
+      TAG: ${{ needs.check.outputs.tag }}
+      OWNER: ${{ github.repository_owner }}
+      REPO: ${{ github.event.repository.name }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Install provider control artifacts
+        run: |
+          bun scripts/install-codex-runtime.ts linux x64
+          bun scripts/install-claude-runtime.ts linux x64
+          bun scripts/install-grok-runtime.ts linux x64
+
+      - name: Build AppImage that updates from this fork
+        run: bun run dist:linux "--config.publish.owner=$OWNER" "--config.publish.repo=$REPO"
+
+      - name: Check AppImage and updater metadata
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          appImages=(dist/*.AppImage)
+          if [ "${#appImages[@]}" -ne 1 ] || [ ! -f dist/latest-linux.yml ]; then
+            echo "Expected one AppImage and latest-linux.yml." >&2
+            exit 1
+          fi
+          grep -Fq "version: $VERSION" dist/latest-linux.yml
+          grep -Fq "owner: $OWNER" dist/linux-unpacked/resources/app-update.yml
+          grep -Fq "repo: $REPO" dist/linux-unpacked/resources/app-update.yml
+          chmod +x "${appImages[0]}"
+          (cd dist && sha256sum "$(basename "${appImages[0]}")" > SHA256SUMS-linux.txt)
+
+      - name: Publish release
+        run: |
+          set -euo pipefail
+          appImage=$(echo dist/*.AppImage)
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "OpenBot $VERSION (guest mode, ${TAG##*-})" \
+            --notes "OpenBot $VERSION with guest mode, built from $GITHUB_SHA. Install or update: see docs/guest-mode.md." \
+            --latest \
+            "$appImage" dist/latest-linux.yml dist/SHA256SUMS-linux.txt
