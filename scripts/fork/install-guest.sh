@@ -6,7 +6,6 @@ repo="${OPENBOT_FORK_REPO:-openbot}"
 version="${1:-latest}"
 install_dir="${OPENBOT_INSTALL_DIR:-$HOME/Applications}"
 target="$install_dir/OpenBot.AppImage"
-profile="$HOME/.profile"
 
 fail() {
   echo "$1" >&2
@@ -46,13 +45,6 @@ grep -F "  $asset" "$work/SHA256SUMS-linux.txt" >"$work/expected.txt" ||
 mkdir -p "$install_dir"
 install -m 0755 "$work/$asset" "$target"
 echo "Installed OpenBot $release_version at $target."
-
-if grep -qsx 'export OPENBOT_GUEST_MODE=1' "$profile"; then
-  echo "Guest mode is already on in $profile."
-else
-  printf '\nexport OPENBOT_GUEST_MODE=1\n' >>"$profile"
-  echo "Turned on guest mode in $profile. Sign out and sign in again before the first start."
-fi
 
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 desktop_file="$data_home/applications/openbot.desktop"
