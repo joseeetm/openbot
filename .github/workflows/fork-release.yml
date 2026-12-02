@@ -91,9 +91,26 @@ jobs:
           grep -Fq "version: $VERSION" dist/latest-linux.yml
           grep -Fq "owner: $OWNER" dist/linux-unpacked/resources/app-update.yml
           grep -Fq "repo: $REPO" dist/linux-unpacked/resources/app-update.yml
-          grep -Eq "openbotGuestMode: ['\"]?true['\"]?$" dist/builder-effective-config.yaml
           chmod +x "${appImages[0]}"
           (cd dist && sha256sum "$(basename "${appImages[0]}")" > SHA256SUMS-linux.txt)
+
+      - name: Check that the packaged app opens in guest mode
+        run: |
+          bun -e '
+            const asar = Bun.file("dist/linux-unpacked/resources/app.asar");
+            const head = new DataView(await asar.slice(0, 16).arrayBuffer());
+            const headerSize = head.getUint32(4, true);
+            const jsonLength = head.getUint32(12, true);
+            const header = JSON.parse(await asar.slice(16, 16 + jsonLength).text());
+            const entry = header.files["package.json"];
+            const start = 8 + headerSize + Number(entry.offset);
+            const manifest = JSON.parse(await asar.slice(start, start + entry.size).text());
+            if (manifest.openbotGuestMode !== true && manifest.openbotGuestMode !== "true") {
+              console.error(`openbotGuestMode is ${JSON.stringify(manifest.openbotGuestMode)} in the packaged package.json.`);
+              process.exit(1);
+            }
+            console.log("The packaged package.json turns on guest mode.");
+          '
 
       - name: Publish release
         run: |
