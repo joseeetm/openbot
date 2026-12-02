@@ -104,6 +104,7 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
 
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { DOWNLOAD_URL } from "../download-url";
+import { readGuestMode } from "../guest-mode/guest-mode";
 import { openHttpLink } from "../message-link-relay";
 import type { ResourceMonitor } from "../resource-monitor";
 import type { StartupTiming } from "../startup-timing";
@@ -205,6 +206,7 @@ export function appIpcHandlers({
           ...(hourCycle ? { hourCycle } : {}),
           ...(aboveAppsSupport ? { aboveAppsSupport } : {}),
           ...(dynamicIslandAvailable ? {} : { dynamicIslandUnavailable: true }),
+          ...(readGuestMode(process.env) ? { guestMode: true } : {}),
         };
       }),
       getSetupState: handler(() => runCauseEffect(readSetupState(setupFile))),

@@ -271,6 +271,7 @@ import { GitHubConnectorStore } from "./github-connector-store";
 import { GitHubRelay, receiveGitHubDelivery } from "./github-relay";
 import { createGitHubRest, type WorkflowGitHubDirectory, workflowGitHubDirectory } from "./github-rest";
 import { githubSkillSource } from "./github-skill-source";
+import { desktopGuestMode } from "./guest-mode/guest-mode";
 import { hermesRoot } from "./hermes-import-reader";
 import { HermesImportService } from "./hermes-import-service";
 import { HermesInstaller } from "./hermes-installer";
@@ -1284,6 +1285,7 @@ export async function createApplicationServices({
   const centralAuth = createCentralAuthManager({
     companySignInBrowser: { open: (url) => shell.openExternal(url), language: () => language },
     confirmSessionAtStart: hostedServer !== null && hostedServer !== undefined,
+    startSignedOut: desktopGuestMode(process.env, Boolean(hostedServer || serverModeEnvironment || localServerChild)),
   });
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
   centralAuth.on("changed", forwardCentralAuth);
@@ -3780,6 +3782,7 @@ export async function createApplicationServices({
         catch: (cause) => new RemoteWorkflowError({ cause }),
       }),
     getSignedInUser: () => centralAuth.getSignedInUser(),
+    signedOutReader: desktopGuestMode(process.env, Boolean(hostedServer || serverModeEnvironment || localServerChild)),
     redeemCentralTicket: (ticket, serverId) =>
       centralAuth.redeemTeamAuthTicket(ticket, serverId).pipe(toRemoteWorkflowError),
     sendTeamInviteEmail: (input) => centralAuth.sendTeamInviteEmail(input).pipe(toRemoteWorkflowError),

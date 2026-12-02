@@ -204,6 +204,17 @@ const valid: [string, (value: unknown) => unknown, unknown][] = [
       dynamicIslandUnavailable: true,
     } satisfies AppInfo,
   ],
+  [
+    "app info in guest mode",
+    decodeAppInfo,
+    {
+      name: "OpenBot",
+      version: "1.0.0",
+      platform: "linux",
+      variant: "production",
+      guestMode: true,
+    } satisfies AppInfo,
+  ],
   ["sent message stats", decodeSentMessageStats, { firstSentAt: "2026-11-01T09:30:00.000Z", sentCount: 12 }],
   ["sent message stats before the first message", decodeSentMessageStats, { firstSentAt: null, sentCount: 0 }],
   [
@@ -440,6 +451,11 @@ const malformed: [string, (value: unknown) => unknown, unknown][] = [
     "app info with a Dynamic Island availability that is not a boolean",
     decodeAppInfo,
     { name: "OpenBot", version: "1.0.0", platform: "linux", variant: "production", dynamicIslandUnavailable: "yes" },
+  ],
+  [
+    "app info with a guest mode flag that is not a boolean",
+    decodeAppInfo,
+    { name: "OpenBot", version: "1.0.0", platform: "linux", variant: "production", guestMode: "yes" },
   ],
   ["a voice server with its key", decodeVoiceServerSettings, { ...voiceServer, apiKey: "sk-secret" }],
   [

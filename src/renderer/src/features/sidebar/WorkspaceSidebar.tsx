@@ -194,7 +194,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   );
   const promoCards = createMemo(() => [
     ...(chromeExtensionCardShown() ? [chromeExtensionCard] : []),
-    ...(mobileAppDismissed() ? [] : [mobileAppPromoCard]),
+    ...(mobileAppDismissed() || platform.appInfo()?.guestMode === true ? [] : [mobileAppPromoCard]),
   ]);
   const communityCard = createCommunityCardVisibility();
   const alertCards = createSidebarAlertCards(activeServer);

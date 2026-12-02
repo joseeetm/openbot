@@ -63,7 +63,7 @@ export function appSettingLinkTarget(
 }
 
 export function appSettingRowOpener(
-  surface: () => { platform: AppInfo["platform"] | undefined; chatWindow: boolean },
+  surface: () => { platform: AppInfo["platform"] | undefined; chatWindow: boolean; guestMode?: boolean },
   openRow: (tab: SettingsTab, row: AppTextKey) => void,
 ): (settingId: AppSettingLinkId) => (() => void) | undefined {
   return (settingId) => {
