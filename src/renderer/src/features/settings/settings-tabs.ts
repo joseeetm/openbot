@@ -18,6 +18,7 @@ import {
   UserRound,
 } from "@openbot/ui";
 import { SHORTCUT_COMMANDS, SHORTCUT_TITLES } from "@openbot/ui/features/settings/keyboard-shortcuts";
+import { GUEST_HIDDEN_SETTINGS_TABS } from "../guest/guest-settings";
 
 export type SettingsTab =
   | "general"
@@ -279,9 +280,10 @@ export function navItem(tab: SettingsTab): SettingsNavItem {
 
 export function settingsTabShown(
   tab: SettingsTab,
-  window: { platform: AppInfo["platform"] | undefined; chatWindow: boolean },
+  window: { platform: AppInfo["platform"] | undefined; chatWindow: boolean; guestMode?: boolean },
 ): boolean {
   if (tab === "hosted-servers") return false;
+  if (window.guestMode === true && GUEST_HIDDEN_SETTINGS_TABS.has(tab)) return false;
   if (tab === "dynamic-island") return dynamicIslandSettingsShown(window.platform, window.chatWindow);
   if (tab === "agent-dock") return window.platform !== undefined && !window.chatWindow;
   return true;

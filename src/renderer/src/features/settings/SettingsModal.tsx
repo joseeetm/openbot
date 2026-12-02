@@ -56,6 +56,7 @@ import { createSettingsUpdatesStore } from "@openbot/ui/features/settings/stores
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { useI18n } from "../../i18n-context";
 import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";
+import { guestSafeSettingsTab } from "../guest/guest-settings";
 import type { CodexLiveAccess } from "../speech/codex-live-access";
 import type { LiveVoiceAccountChoice } from "./LiveVoiceAccountRow";
 import { licenseContactUs, trackLicenseEvent } from "./license-analytics";
@@ -136,7 +137,12 @@ export interface SettingsModalProps {
 export function SettingsModal(props: SettingsModalProps) {
   const i18n = useI18n();
   const [activeTab, setActiveTab] = createSignal<SettingsTab>(
-    untrack(() => (props.initialTab === "hosted-servers" ? "billing" : props.initialTab)) ?? "general",
+    untrack(() =>
+      guestSafeSettingsTab(
+        (props.initialTab === "hosted-servers" ? "billing" : props.initialTab) ?? "general",
+        props.appInfo?.guestMode === true,
+      ),
+    ),
   );
   let modalElement: HTMLElement | undefined;
   const profile = createSettingsProfileStore(props, () => activeTab() === "profile");
@@ -191,7 +197,8 @@ export function SettingsModal(props: SettingsModalProps) {
   createEffect(
     () => {
       const tab = props.open ? props.openTab : undefined;
-      return tab === "hosted-servers" ? "billing" : tab;
+      if (!tab) return undefined;
+      return guestSafeSettingsTab(tab === "hosted-servers" ? "billing" : tab, props.appInfo?.guestMode === true);
     },
     (tab) => {
       if (!tab) return;
@@ -199,12 +206,19 @@ export function SettingsModal(props: SettingsModalProps) {
     },
   );
   const agentDockShown = () =>
-    settingsTabShown("agent-dock", { platform: props.appInfo?.platform, chatWindow: props.chatWindow === true }) &&
-    props.agentDock !== undefined;
+    settingsTabShown("agent-dock", {
+      platform: props.appInfo?.platform,
+      chatWindow: props.chatWindow === true,
+      guestMode: props.appInfo?.guestMode === true,
+    }) && props.agentDock !== undefined;
   const visibleNavItems = () =>
     navItems.filter(
       (item) =>
-        settingsTabShown(item.value, { platform: props.appInfo?.platform, chatWindow: props.chatWindow === true }) &&
+        settingsTabShown(item.value, {
+          platform: props.appInfo?.platform,
+          chatWindow: props.chatWindow === true,
+          guestMode: props.appInfo?.guestMode === true,
+        }) &&
         (item.value !== "agent-dock" || props.agentDock !== undefined),
     );
 

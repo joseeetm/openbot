@@ -198,6 +198,7 @@ interface HostServiceOptions {
   chat?: TeamChatStore;
   localDevelopmentHost?: boolean;
   passwordOwner?: boolean;
+  signedOutReader?: boolean;
   logDirectory?: string;
   removeLegacyRemoteDesktopCredential?: () => Effect.Effect<void, RemoteWorkflowError>;
   getSignedInUser: () => CentralAuthUser;
@@ -2129,6 +2130,9 @@ export class HostService extends EventEmitter<HostEvents> {
   }
 
   #currentAgentReaderId(): string {
+    if (this.#options.signedOutReader === true && this.#signedInAccountId() === null) {
+      return SIGNED_OUT_CHANNEL_MEMBER_ID;
+    }
     const accountReaderId = `local-user:${this.#options.getSignedInUser().id}`;
     const memberId = this.#findCurrentMemberId();
     this.#adoptReadsOnce(accountReaderId, memberId);

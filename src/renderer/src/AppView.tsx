@@ -5,6 +5,7 @@ import { createEffect, createMemo, createSignal, Loading, Show } from "solid-js"
 import { appPort } from "./app-port";
 import { useAuth } from "./features/account/account-context";
 import { useProviderDetection } from "./features/custom-providers/provider-detection-context";
+import { workspaceAccount } from "./features/guest/guest-workspace-account";
 import { createLanguageStep } from "./features/onboarding/language-step";
 import { useSetup } from "./features/onboarding/onboarding-context";
 import { SetupReadError } from "./features/onboarding/SetupReadError";
@@ -40,6 +41,9 @@ export function AppAccessGate() {
   const platform = usePlatform();
   const i18n = useI18n();
   const auth = useAuth();
+  const currentWorkspaceAccount = createMemo(() =>
+    workspaceAccount(auth.visibleSignedInAccount(), platform.appInfo()?.guestMode === true),
+  );
   const setup = useSetup();
   const scope = useServerScope();
   const setupProviders = useSetupProviderProps();
@@ -67,7 +71,7 @@ export function AppAccessGate() {
   const splashMoving = () => splashShown() && !splashOpen();
   const [workspaceReady, setWorkspaceReady] = createSignal(false);
   const workspaceShown = () =>
-    !!auth.visibleSignedInAccount() && (setup.setupState()?.completed === true || !scope.connection.hasContent);
+    !!currentWorkspaceAccount() && (setup.setupState()?.completed === true || !scope.connection.hasContent);
   const splashReady = () =>
     started() && auth.centralAuth().status !== "loading" && (!workspaceShown() || workspaceReady() || updateRequired());
   const languageStep = createLanguageStep();
@@ -99,7 +103,7 @@ export function AppAccessGate() {
       </Show>
       <Show when={started() && !updateRequired()}>
         <Show
-          when={auth.visibleSignedInAccount()}
+          when={currentWorkspaceAccount()}
           fallback={
             <Loading fallback={<LoadingScreen />}>
               <Show
@@ -202,7 +206,7 @@ export function AppAccessGate() {
           !platform.chatWindow &&
           !updateRequired() &&
           !splashShown() &&
-          !!auth.visibleSignedInAccount() &&
+          !!currentWorkspaceAccount() &&
           (setup.setupState()?.completed === true || !scope.connection.hasContent)
         }
       />

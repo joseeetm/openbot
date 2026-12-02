@@ -193,6 +193,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     hourCycle,
     aboveAppsSupport,
     dynamicIslandUnavailable,
+    guestMode,
   } = info;
   if (!isOneOf(["darwin", "win32", "linux"] as const, platform)) throw new Error("Invalid platform.");
   if (!isOneOf(["production", "dev", "preview"] as const, variant)) throw new Error("Invalid variant.");
@@ -210,6 +211,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     throw new Error("Invalid agent dock screen support.");
   if (dynamicIslandUnavailable !== undefined && !isBoolean(dynamicIslandUnavailable))
     throw new Error("Invalid Dynamic Island availability.");
+  if (guestMode !== undefined && !isBoolean(guestMode)) throw new Error("Invalid guest mode flag.");
   return {
     name: requiredString(info, "name"),
     version: requiredString(info, "version"),
@@ -221,6 +223,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     ...(hourCycle === undefined ? {} : { hourCycle }),
     ...(aboveAppsSupport === undefined ? {} : { aboveAppsSupport }),
     ...(dynamicIslandUnavailable === undefined ? {} : { dynamicIslandUnavailable }),
+    ...(guestMode === undefined ? {} : { guestMode }),
   };
 }
 

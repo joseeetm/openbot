@@ -52,6 +52,7 @@ export function centralAuthApiUrl(): string {
 export function createCentralAuthManager(options: {
   companySignInBrowser?: CompanySignInBrowser;
   confirmSessionAtStart: boolean;
+  startSignedOut?: boolean;
 }): CentralAuthManager {
   const apiUrl = centralAuthApiUrl();
   return new CentralAuthManager({
@@ -63,5 +64,6 @@ export function createCentralAuthManager(options: {
     keyringChanged: () => secretStorage().madeKeyFile(),
     ...(options.companySignInBrowser ? { companySignInBrowser: options.companySignInBrowser } : {}),
     confirmSessionAtStart: options.confirmSessionAtStart,
+    startSignedOut: options.startSignedOut ?? false,
   });
 }
