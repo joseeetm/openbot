@@ -15,14 +15,13 @@ The script:
 
 1. downloads the AppImage of the latest release and checks it against `SHA256SUMS-linux.txt`;
 2. installs it as `~/Applications/OpenBot.AppImage`;
-3. adds `export OPENBOT_GUEST_MODE=1` to `~/.profile` if it is not there;
-4. adds OpenBot to the application menu (`~/.local/share/applications/openbot.desktop` and its icon),
+3. adds OpenBot to the application menu (`~/.local/share/applications/openbot.desktop` and its icon),
    with the same entry that the app writes, so the app keeps it;
-5. on GNOME, pins OpenBot to the dock (`org.gnome.shell favorite-apps`). On other desktops, pin it
+4. on GNOME, pins OpenBot to the dock (`org.gnome.shell favorite-apps`). On other desktops, pin it
    from the application menu.
 
-The first time, sign out and sign in again, so that your desktop session reads `~/.profile`. Then
-start OpenBot from the dock.
+Start OpenBot from the dock. The AppImage of this fork always opens in guest mode: it needs no
+environment variable and no new sign-in to your desktop.
 
 Install one release, for example to go back to an earlier one. Use the release name without
 `guest-v`:
@@ -50,6 +49,12 @@ again to get it.
 ```bash
 gsettings set org.gnome.shell favorite-apps "$(gsettings get org.gnome.shell favorite-apps | sed "s/, 'openbot.desktop'//; s/'openbot.desktop', //; s/'openbot.desktop'//")"
 rm -f ~/Applications/OpenBot.AppImage ~/.local/share/applications/openbot.desktop ~/.local/share/icons/openbot.png
+```
+
+An earlier version of the script added `export OPENBOT_GUEST_MODE=1` to `~/.profile`. It does no harm,
+but you can remove it:
+
+```bash
 sed -i '/^export OPENBOT_GUEST_MODE=1$/d' ~/.profile
 ```
 
@@ -58,7 +63,8 @@ Your agents and chats stay in `~/.config/OpenBot`.
 ### How a release is made
 
 Each push to `main` runs `.github/workflows/fork-release.yml`. It builds the AppImage with the updater
-pointed at this fork and publishes the release `guest-v<version>-r<N>` with
+pointed at this fork and with guest mode on (the field `"openbotGuestMode": true` in the packaged
+`package.json`), and publishes the release `guest-v<version>-r<N>` with
 `OpenBot-<version>-x86_64.AppImage`, `latest-linux.yml` and `SHA256SUMS-linux.txt`.
 
 - `<version>` is the OpenBot version in `package.json`. The fork does not change it.
@@ -70,23 +76,16 @@ updater does not install a prerelease version such as `0.81.3-r2`.
 The workflow does not start `release.yml`: that workflow runs on `v*.*.*` tags, and the fork tags are
 `guest-v*`. On GitHub, enable Actions in the fork once (Actions tab).
 
-## Turn it on by hand
+## Turn it on with a variable
 
-The app uses guest mode when it starts with the environment variable `OPENBOT_GUEST_MODE` set to `1`.
-Other values, and no value, keep the sign-in screen.
-
-```bash
-OPENBOT_GUEST_MODE=1 ~/Applications/OpenBot.AppImage
-```
-
-Do not put the variable in `~/.local/share/applications/openbot.desktop`. The AppImage writes that
-file again at each start when its content is different, so the change does not stay. Use
-`~/.profile`, as the install script does.
-
-An AppImage from `nightly-labs/openbot` has no guest mode and updates from upstream.
+An AppImage from this fork has guest mode on. For other builds, the app uses guest mode when it starts
+with the environment variable `OPENBOT_GUEST_MODE` set to `1`. Other values, and no value, keep the
+sign-in screen.
 
 For development: `OPENBOT_GUEST_MODE=1 OPENBOT_DEV_REMOTE_ROLE=none bun run dev`. Without
 `OPENBOT_DEV_REMOTE_ROLE=none`, `bun run dev` signs in to a development account at start.
+
+An AppImage from `nightly-labs/openbot` has no guest mode and updates from upstream.
 
 ## What changes
 
@@ -114,7 +113,8 @@ server on this computer ignore the variable.
 
 The new code is in two folders:
 
-- `src/main/guest-mode/guest-mode.ts`: reads the variable.
+- `src/main/guest-mode/guest-mode.ts`: reads the variable and the `openbotGuestMode` field of the
+  packaged `package.json`.
 - `src/renderer/src/features/guest/guest-workspace-account.ts`: gives the workspace an account object
   for the local person.
 - `src/renderer/src/features/guest/guest-settings.ts`: the Settings tabs that guest mode hides.
